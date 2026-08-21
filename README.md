@@ -36,8 +36,7 @@ support-platform-ai-upgrade/
 ├─ python-ai-service/            # FastAPI AI / RAG 服务
 ├─ docker-compose.yml            # Java + Python + MySQL 一键联调
 ├─ .env.example                  # 配置示例，不含真实密钥
-├─ docs/                         # 架构、契约、验收、测试与评估资料
-└─ README-demo.md                # 5～8 分钟演示脚本
+└─ docs/                         # 架构、契约、验收、测试与评估资料
 ```
 
 ## AI 功能
@@ -80,7 +79,6 @@ docker compose up --build
 - [高价值测试策略](docs/test-strategy.md)
 - [AI 质量评估样例](docs/ai-evaluation-cases.md) 与 [质量报告](docs/ai-evaluation-report.md)
 - [独立功能提案：待补充信息检查](docs/st07-17-proposal.md)
-- [5～8 分钟演示脚本](README-demo.md)
 - [阶段复盘](docs/stage07-retrospective.md)
 
 ## 已知限制
@@ -92,4 +90,4 @@ docker compose up --build
 
 ## 演示与结项
 
-先按 [README-demo.md](README-demo.md) 走通演示，再以 [验收记录](docs/acceptance.md) 和 [质量报告](docs/ai-evaluation-report.md) 核对结果。阶段结项不以文档数量判断，而以实际运行、关键失败路径和项目讲解能力为准。
+以 [验收记录](docs/acceptance.md) 和 [质量报告](docs/ai-evaluation-report.md) 核对结果。阶段结项不以文档数量判断，而以实际运行、关键失败路径和项目讲解能力为准。
