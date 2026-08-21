@@ -1,0 +1,6 @@
+.git
+.idea
+logs
+.env
+.env.*
+*.log

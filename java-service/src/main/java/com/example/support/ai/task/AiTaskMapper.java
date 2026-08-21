@@ -1,0 +1,11 @@
+package com.example.support.ai.task;
+import org.apache.ibatis.annotations.*;
+import java.time.LocalDateTime; import java.util.List;
+@Mapper public interface AiTaskMapper {
+ @Insert("INSERT INTO ai_tasks(id,task_type,status,source_ticket_id,source_ticket_updated_at,source_ticket_version,requested_by_user_id,parent_trace_id,created_at) VALUES(#{id},#{taskType},#{status},#{sourceTicketId},#{sourceTicketUpdatedAt},#{sourceTicketVersion},#{requestedByUserId},#{parentTraceId},#{createdAt})") int insert(AiTask t);
+ @Select("SELECT id,task_type AS taskType,status,source_ticket_id AS sourceTicketId,source_ticket_updated_at AS sourceTicketUpdatedAt,source_ticket_version AS sourceTicketVersion,requested_by_user_id AS requestedByUserId,parent_trace_id AS parentTraceId,execution_trace_id AS executionTraceId,result_payload AS resultPayload,failure_code AS failureCode,failure_message AS failureMessage,source_changed AS sourceChanged,created_at AS createdAt,started_at AS startedAt,finished_at AS finishedAt FROM ai_tasks WHERE id=#{id}") AiTask find(@Param("id") String id);
+ @Update("UPDATE ai_tasks SET status='RUNNING',execution_trace_id=#{trace},started_at=#{time} WHERE id=#{id} AND status='PENDING'") int markRunning(@Param("id") String id,@Param("trace") String trace,@Param("time") LocalDateTime time);
+ @Update("UPDATE ai_tasks SET status='SUCCEEDED',result_payload=#{payload},source_changed=#{sourceChanged},finished_at=#{time} WHERE id=#{id} AND status='RUNNING'") int markSucceeded(@Param("id") String id,@Param("payload") String payload,@Param("sourceChanged") boolean sourceChanged,@Param("time") LocalDateTime time);
+ @Update("UPDATE ai_tasks SET status='FAILED',failure_code=#{code},failure_message=#{message},source_changed=#{sourceChanged},finished_at=#{time} WHERE id=#{id} AND status IN ('PENDING','RUNNING')") int markFailed(@Param("id") String id,@Param("code") String code,@Param("message") String message,@Param("sourceChanged") boolean sourceChanged,@Param("time") LocalDateTime time);
+ @Update("UPDATE ai_tasks SET status='FAILED',failure_code='TASK_INTERRUPTED_BY_RESTART',failure_message='服务重启导致任务未完成，请重新提交。',finished_at=#{time} WHERE status IN ('PENDING','RUNNING')") int failOrphans(@Param("time") LocalDateTime time);
+}

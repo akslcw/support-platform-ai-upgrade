@@ -1,0 +1,9 @@
+package com.example.support.ai.task;
+import java.time.LocalDateTime;
+public class AiTask {
+    private String id, taskType, status, parentTraceId, executionTraceId, resultPayload, failureCode, failureMessage;
+    private Long sourceTicketId, requestedByUserId; private LocalDateTime sourceTicketUpdatedAt,createdAt,startedAt,finishedAt; private Integer sourceTicketVersion; private boolean sourceChanged;
+    public AiTask() {}
+    public AiTask(String id,String taskType,String status,Long sourceTicketId,LocalDateTime sourceTicketUpdatedAt,Integer sourceTicketVersion,Long requestedByUserId,String parentTraceId,LocalDateTime createdAt){this.id=id;this.taskType=taskType;this.status=status;this.sourceTicketId=sourceTicketId;this.sourceTicketUpdatedAt=sourceTicketUpdatedAt;this.sourceTicketVersion=sourceTicketVersion;this.requestedByUserId=requestedByUserId;this.parentTraceId=parentTraceId;this.createdAt=createdAt;}
+    public String getId(){return id;} public String getTaskType(){return taskType;} public String getStatus(){return status;} public Long getSourceTicketId(){return sourceTicketId;} public LocalDateTime getSourceTicketUpdatedAt(){return sourceTicketUpdatedAt;} public Integer getSourceTicketVersion(){return sourceTicketVersion;} public Long getRequestedByUserId(){return requestedByUserId;} public String getParentTraceId(){return parentTraceId;} public String getExecutionTraceId(){return executionTraceId;} public String getResultPayload(){return resultPayload;} public String getFailureCode(){return failureCode;} public String getFailureMessage(){return failureMessage;} public boolean isSourceChanged(){return sourceChanged;} public LocalDateTime getCreatedAt(){return createdAt;} public LocalDateTime getStartedAt(){return startedAt;} public LocalDateTime getFinishedAt(){return finishedAt;}
+}

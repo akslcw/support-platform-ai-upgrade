@@ -1,0 +1,7 @@
+.env
+*.log
+java-service/target/
+python-ai-service/.venv/
+python-ai-service/__pycache__/
+python-ai-service/.pytest_cache/
+python-ai-service/**/*.pyc

@@ -1,0 +1,21 @@
+CREATE TABLE ai_tasks (
+    id CHAR(36) PRIMARY KEY,
+    task_type VARCHAR(64) NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    source_ticket_id BIGINT NOT NULL,
+    source_ticket_updated_at DATETIME NULL,
+    source_ticket_version INT NULL,
+    requested_by_user_id BIGINT NOT NULL,
+    parent_trace_id VARCHAR(64) NOT NULL,
+    execution_trace_id VARCHAR(64) NULL,
+    result_payload TEXT NULL,
+    failure_code VARCHAR(64) NULL,
+    failure_message VARCHAR(255) NULL,
+    source_changed BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME NOT NULL,
+    started_at DATETIME NULL,
+    finished_at DATETIME NULL,
+    INDEX idx_ai_task_requester_created (requested_by_user_id, created_at),
+    INDEX idx_ai_task_ticket_created (source_ticket_id, created_at),
+    INDEX idx_ai_task_status_created (status, created_at)
+);
