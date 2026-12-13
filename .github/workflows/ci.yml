@@ -8,8 +8,21 @@ on:
 
 jobs:
   java-service:
-    name: Java Service (Unit, Contract & Fault Injection)
+    name: Java Service (Unit, Integration, Contract & Fault Injection)
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-test-password
+          MYSQL_DATABASE: enterprise_support_platform
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-test-password --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     defaults:
       run:
         working-directory: java-service
@@ -20,7 +33,17 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      - name: Initialize MySQL schema and seed data
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -uroot -pci-test-password enterprise_support_platform < sql/schema.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot -pci-test-password enterprise_support_platform < sql/seed.sql
       - name: Run Maven tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: "3306"
+          DB_NAME: enterprise_support_platform
+          DB_USERNAME: root
+          DB_PASSWORD: ci-test-password
         run: chmod +x mvnw && ./mvnw -B test
 
   python-ai-service:
