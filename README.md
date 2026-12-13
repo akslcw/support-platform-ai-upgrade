@@ -77,7 +77,7 @@ support-platform-ai-upgrade/
 
 | 故障场景 | 内部错误类型 | Java 对外响应 | 自动化测试 |
 | --- | --- | --- | --- |
-| Python 服务不可达（连接被拒） | `CONNECTION_FAILED` | `502 Bad Gateway` (`AI_SERVICE_UNAVAILABLE`) | `FaultInjectionBoundaryTest` |
+| Python 服务不可达（连接被拒） | `UNAVAILABLE` | `502 Bad Gateway` (`AI_SERVICE_UNAVAILABLE`) | `FaultInjectionBoundaryTest` |
 | Python 响应超过请求超时 | `TIMEOUT` | `504 Gateway Timeout` (`AI_SERVICE_TIMEOUT`) | `FaultInjectionBoundaryTest` |
 | Python 返回 500 上游异常 | `UPSTREAM_ERROR` | `502 Bad Gateway`（屏蔽内部堆栈，透传 `X-Trace-Id`） | `FaultInjectionBoundaryTest` |
 | Python 返回非法 JSON | `INVALID_RESPONSE` | `502 Bad Gateway` (`AI_SERVICE_UNAVAILABLE`) | `FaultInjectionBoundaryTest` |

@@ -60,12 +60,12 @@ class FaultInjectionBoundaryTest {
 
         AiServiceException ex = assertThrows(AiServiceException.class,
                 () -> client.suggestClassification(sampleTicket, List.of("NETWORK")));
-        assertEquals(AiFailureType.CONNECTION_FAILED, ex.failureType());
+        assertEquals(AiFailureType.UNAVAILABLE, ex.failureType());
 
         ResponseEntity<ApiResponse<Void>> response = exceptionHandler.handleAiServiceException(ex);
         assertEquals(HttpStatus.BAD_GATEWAY, response.getStatusCode());
-        assertEquals("AI_SERVICE_UNAVAILABLE", response.getBody().code());
-        assertFalse(response.getBody().message().contains("127.0.0.1"));
+        assertEquals("AI_SERVICE_UNAVAILABLE", response.getBody().getCode());
+        assertFalse(response.getBody().getMessage().contains("127.0.0.1"));
     }
 
     @Test
@@ -97,7 +97,7 @@ class FaultInjectionBoundaryTest {
 
         ResponseEntity<ApiResponse<Void>> response = exceptionHandler.handleAiServiceException(ex);
         assertEquals(HttpStatus.GATEWAY_TIMEOUT, response.getStatusCode());
-        assertEquals("AI_SERVICE_TIMEOUT", response.getBody().code());
+        assertEquals("AI_SERVICE_TIMEOUT", response.getBody().getCode());
     }
 
     @Test
@@ -114,7 +114,7 @@ class FaultInjectionBoundaryTest {
         });
         server.start();
 
-        MDC.put(TraceIdSupport.MDC_KEY, "trace-fault-500");
+        MDC.put("traceId", "trace-fault-500");
         AiClassificationClient client = new AiClassificationClient(
                 mapper,
                 new AiServiceProperties(baseUrl(), Duration.ofMillis(300), Duration.ofSeconds(1))
@@ -128,7 +128,7 @@ class FaultInjectionBoundaryTest {
 
         ResponseEntity<ApiResponse<Void>> response = exceptionHandler.handleAiServiceException(ex);
         assertEquals(HttpStatus.BAD_GATEWAY, response.getStatusCode());
-        assertFalse(response.getBody().message().contains("secret-stacktrace"));
+        assertFalse(response.getBody().getMessage().contains("secret-stacktrace"));
     }
 
     @Test
@@ -154,7 +154,7 @@ class FaultInjectionBoundaryTest {
 
         ResponseEntity<ApiResponse<Void>> response = exceptionHandler.handleAiServiceException(ex);
         assertEquals(HttpStatus.BAD_GATEWAY, response.getStatusCode());
-        assertEquals("AI_SERVICE_UNAVAILABLE", response.getBody().code());
+        assertEquals("AI_SERVICE_UNAVAILABLE", response.getBody().getCode());
     }
 
     private String baseUrl() {
