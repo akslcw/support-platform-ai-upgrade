@@ -1,0 +1,12 @@
+{
+  "hasAnswer": true,
+  "answer": "请先在账号中心重置 MFA 绑定，并在重新登录后验证 VPN 客户端版本。",
+  "citations": [
+    {
+      "documentId": "doc-vpn-001",
+      "title": "VPN 常见故障排查手册",
+      "chunkIndex": 2,
+      "excerpt": "若提示认证超时，请先检查 MFA 绑定状态并更新至最新客户端。"
+    }
+  ]
+}

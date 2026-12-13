@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  java-service:
+    name: Java Service (Unit, Contract & Fault Injection)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: java-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Run Maven tests
+        run: chmod +x mvnw && ./mvnw -B test
+
+  python-ai-service:
+    name: Python AI Service (Contract & API Tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python-ai-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi pydantic httpx pytest python-dotenv PyYAML
+      - name: Run contract & boundary tests
+        env:
+          APP_ENV: test
+          MODEL_PROVIDER: mock
+          PYTHONPATH: .
+        run: pytest -v tests/

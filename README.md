@@ -1,6 +1,8 @@
 # 工单系统 AI 升级版
 
-一个以 Spring Boot 为传统业务核心、以 FastAPI 提供 AI/RAG 能力的工单与知识库项目。目标不是把模型当成业务决策者，而是在权限、审计、超时和降级边界内，让 AI 帮助支持人员更快处理工单。
+[![CI](https://github.com/akslcw/support-platform-ai-upgrade/actions/workflows/ci.yml/badge.svg)](https://github.com/akslcw/support-platform-ai-upgrade/actions/workflows/ci.yml)
+
+一个以 Spring Boot 为传统业务核心、以 FastAPI 提供 AI/RAG 能力的工单与知识库项目，聚焦**传统 Java 业务系统接入 AI 的工程边界**：权限、审计、双向契约、超时与故障降级。AI 只提供结构化建议，不直接写业务数据，也不成为核心工单流程的单点故障。
 
 ## 项目价值
 
@@ -32,8 +34,10 @@ Java 是业务事实和权限的唯一入口；Python 不直接连接 Java 的 M
 
 ```text
 support-platform-ai-upgrade/
-├─ java-service/                 # Spring Boot 传统业务服务
-├─ python-ai-service/            # FastAPI AI / RAG 服务
+├─ contracts/                    # Java 与 Python 共享的契约夹具（单一事实源）
+├─ java-service/                 # Spring Boot 传统业务服务 + 契约/故障注入测试
+├─ python-ai-service/            # FastAPI AI / RAG 服务 + pytest 契约测试
+├─ scripts/                      # 故障注入演练脚本
 ├─ docker-compose.yml            # Java + Python + MySQL 一键联调
 ├─ .env.example                  # 配置示例，不含真实密钥
 └─ docs/                         # 架构、契约、验收、测试与评估资料
@@ -57,6 +61,32 @@ support-platform-ai-upgrade/
 - RAG 找不到可靠依据是正常 200 结果：`hasAnswer=false`，不编造回答。
 - 审计记录功能、结果类型、耗时、状态和 Trace ID；不记录 API Key、完整 Prompt、完整工单或模型原始回复。
 - 文章草稿等长任务使用异步任务状态；不会把未完成任务伪装为成功。
+
+## 工程边界验证（CI 自动执行）
+
+### 1. 双向契约测试
+
+`contracts/` 存放 Java 与 Python 共用的协议夹具（工单分类、摘要、回复建议、RAG 有/无答案、标准嵌套错误）。CI 会同时在两侧运行验证：
+
+- **Java 端**（`SharedContractTest`）：将共享夹具反序列化为 Java DTO 并校验不变量。
+- **Python 端**（`python-ai-service/tests/test_contracts.py`）：使用 Pydantic Schema 校验同一批夹具，并在 `MODEL_PROVIDER=mock` 下通过 FastAPI `TestClient` 实测接口返回、`X-Trace-Id` 透传及敏感凭证提示拦截。
+
+### 2. 故障注入验证矩阵
+
+`FaultInjectionBoundaryTest` 使用本地真实 HTTP 故障桩验证四类上游异常均被安全拦截，不泄露内部地址或堆栈：
+
+| 故障场景 | 内部错误类型 | Java 对外响应 | 自动化测试 |
+| --- | --- | --- | --- |
+| Python 服务不可达（连接被拒） | `CONNECTION_FAILED` | `502 Bad Gateway` (`AI_SERVICE_UNAVAILABLE`) | `FaultInjectionBoundaryTest` |
+| Python 响应超过请求超时 | `TIMEOUT` | `504 Gateway Timeout` (`AI_SERVICE_TIMEOUT`) | `FaultInjectionBoundaryTest` |
+| Python 返回 500 上游异常 | `UPSTREAM_ERROR` | `502 Bad Gateway`（屏蔽内部堆栈，透传 `X-Trace-Id`） | `FaultInjectionBoundaryTest` |
+| Python 返回非法 JSON | `INVALID_RESPONSE` | `502 Bad Gateway` (`AI_SERVICE_UNAVAILABLE`) | `FaultInjectionBoundaryTest` |
+
+容器联调环境下可直接运行一键演练脚本，实测停掉 `python-ai-service` 后传统工单业务仍可用：
+
+```bash
+./scripts/fault_injection_demo.sh
+```
 
 ## 本地启动
 
